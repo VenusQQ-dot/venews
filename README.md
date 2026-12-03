@@ -89,6 +89,17 @@ npm run dev
 - `slug` — 文章唯一識別碼(自動產生或自訂)
 - 其他欄位皆選用,留空時使用預設值
 
+## 影片剪輯 Skills(選用)
+
+讓 Claude Code 能剪片、上字幕、把新聞做成直式短影音:
+
+```bash
+bash install-video-skills.sh               # 環境檢查 + 跨平台必裝組
+bash install-video-skills.sh --hyperframes # HTML → MP4 影片框架
+```
+
+工具比較、平台限制、新聞短影音 Prompt 與風險見 [`docs/video-editing-skills.md`](docs/video-editing-skills.md)。
+
 ## 部署到 Vercel
 
 [vercel.com](https://vercel.com) → Import 此 repo → 加入上面四個環境變數 → Deploy。
