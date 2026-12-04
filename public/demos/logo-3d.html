@@ -372,6 +372,8 @@ function buildLogo(paths, { depth, bevel }, cache) {
   // Later SVG paths sit on top of earlier ones. Grow each one a hair thicker on both faces so
   // stacked shapes never share a plane (no z-fighting) and the top-most shape wins front and back.
   const layerStep = Math.min(0.012, 0.25 / items.length) * u;
+  const bevelThickness = Math.min(0.05, depth * 0.3) * u; // the bevel adds this much on each face
+  const faceOffset = bevel ? bevelThickness : 0;
 
   const group = new THREE.Group();
   group.name = "logo";
@@ -385,7 +387,7 @@ function buildLogo(paths, { depth, bevel }, cache) {
         depth: depthSvg + 2 * grow,
         curveSegments: 16,
         bevelEnabled: bevel,
-        bevelThickness: Math.min(0.05, depth * 0.3) * u,
+        bevelThickness,
         bevelSize: 0.025 * u,
         bevelSegments: 4,
       });
@@ -394,9 +396,10 @@ function buildLogo(paths, { depth, bevel }, cache) {
       return;
     }
 
-    // Strokes: sweep a tube along each subpath, squashed/stretched in Z so it is as deep as the fills.
+    // Strokes: sweep a tube along each subpath, squashed/stretched in Z so it is as deep as the fills
+    // (bevel included), plus the same per-layer growth.
     const radius = item.width / 2;
-    const halfDepth = depthSvg / 2 + grow;
+    const halfDepth = depthSvg / 2 + faceOffset + grow;
     for (const line of item.lines) {
       const curve = polylineCurve(line);
       if (!curve) continue;
