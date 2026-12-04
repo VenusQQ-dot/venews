@@ -512,14 +512,14 @@ function loadSvgText(text, name) {
 
 function handleLoadError(err, name) {
   document.body.dataset.state = logo ? "ready" : "error";
-  const message = err instanceof LogoError ? err.message : `Could not load ${name}: ${err.message}`;
+  const message = err instanceof LogoError ? err.message : `Could not load it (${err.message}).`;
   showError(`${name}: ${message}`);
   if (!(err instanceof LogoError)) console.warn(err);
 }
 
 async function loadFromUrl(url, name = url) {
   const response = await fetch(url);
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  if (!response.ok) throw new LogoError(`Could not fetch the file (HTTP ${response.status}).`);
   loadSvgText(await response.text(), name);
 }
 
