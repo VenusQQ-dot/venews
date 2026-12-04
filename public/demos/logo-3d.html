@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Three.js Demo — SVG Logo to 3D</title>
+<style>
+  :root {
+    --bg: #eceef1;
+    --panel: rgba(255, 255, 255, 0.86);
+    --ink: #1b1f24;
+    --muted: #5b6470;
+    --line: #d5d9df;
+    --accent: #2f6fed;
+    --danger: #b42318;
+    --danger-bg: #fef3f2;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.4 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+  }
+  #stage {
+    position: fixed;
+    inset: 0;
+    touch-action: none; /* OrbitControls handles touch gestures */
+  }
+  #stage canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  #stage canvas:active { cursor: grabbing; }
+
+  .panel {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    display: grid;
+    gap: 12px;
+    width: min(320px, calc(100vw - 32px));
+    padding: 14px 16px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 6px 24px rgba(20, 30, 45, 0.08);
+    backdrop-filter: blur(8px);
+  }
+  .panel h1 { margin: 0; font-size: 15px; font-weight: 650; }
+  .panel .hint { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+
+  .row { display: flex; align-items: center; gap: 10px; }
+  .row label { flex: 0 0 auto; }
+  .row input[type="range"] { flex: 1 1 auto; accent-color: var(--accent); }
+  .row output { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+
+  .buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+  button {
+    font: inherit;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  button:hover { border-color: #b9c0ca; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { background: #2861d4; }
+
+  :is(button, input):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .status { margin: 0; color: var(--muted); font-size: 12.5px; min-height: 1.4em; overflow-wrap: anywhere; }
+  .error {
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--danger-bg);
+    color: var(--danger);
+    font-size: 12.5px;
+    overflow-wrap: anywhere;
+  }
+  .error[hidden] { display: none; }
+
+  .visually-hidden {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .drop-overlay {
+    position: fixed;
+    inset: 12px;
+    display: grid;
+    place-items: center;
+    border: 2px dashed var(--accent);
+    border-radius: 16px;
+    background: rgba(47, 111, 237, 0.08);
+    color: var(--accent);
+    font-size: 18px;
+    font-weight: 600;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+  }
+  .drop-overlay.active { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .drop-overlay { transition: none; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body data-state="loading">
+<div id="stage"></div>
+
+<div class="drop-overlay" id="dropOverlay" aria-hidden="true">Drop an SVG to load it</div>
+
+<section class="panel" aria-label="Logo controls">
+  <div>
+    <h1>SVG logo in 3D</h1>
+    <p class="hint">Drag to spin, scroll or pinch to zoom. Drop an SVG anywhere, or add <code>?src=path/to/logo.svg</code> to the URL.</p>
+  </div>
+
+  <div class="row">
+    <label for="depth">Depth</label>
+    <input id="depth" type="range" min="0.05" max="1.5" step="0.05" value="0.4" />
+    <output id="depthOut" for="depth">0.40</output>
+  </div>
+
+  <div class="row">
+    <input id="bevel" type="checkbox" checked />
+    <label for="bevel">Bevel edges</label>
+  </div>
+
+  <div class="buttons">
+    <button type="button" class="primary" id="loadBtn">Load SVG…</button>
+    <button type="button" id="resetBtn">Reset view</button>
+    <input id="fileInput" class="visually-hidden" type="file" accept=".svg,image/svg+xml" tabindex="-1" aria-hidden="true" />
+  </div>
+
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+  <p class="error" id="error" role="alert" hidden></p>
+</section>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const FIT_SIZE = 4;                 // largest X/Y extent of the logo, in world units
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const FALLBACK_COLOR = "#8a94a6";   // used when a path has no resolvable fill color
+const PLACEHOLDER_URL = "logo-placeholder.svg";
+const AUTO_ROTATE_RESUME_MS = 2000;
+
+class LogoError extends Error {}
+
+// ---------- DOM ----------
+const stage = document.getElementById("stage");
+const depthInput = document.getElementById("depth");
+const depthOut = document.getElementById("depthOut");
+const bevelInput = document.getElementById("bevel");
+const loadBtn = document.getElementById("loadBtn");
+const resetBtn = document.getElementById("resetBtn");
+const fileInput = document.getElementById("fileInput");
+const statusEl = document.getElementById("status");
+const errorEl = document.getElementById("error");
+const dropOverlay = document.getElementById("dropOverlay");
+
+// ---------- Renderer (skill: cap DPR at 2, tone mapping on, leave outputColorSpace at its sRGB default) ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.NeutralToneMapping; // keeps brand colors closer to their sRGB values than ACES
+renderer.toneMappingExposure = 1.0;
+renderer.domElement.setAttribute("role", "img");
+renderer.domElement.setAttribute("aria-label", "Interactive 3D model of the logo");
+stage.appendChild(renderer.domElement);
+
+// ---------- Scene + image-based lighting ----------
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xeceef1);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+const room = new RoomEnvironment();
+scene.environment = pmrem.fromScene(room, 0.04).texture;
+room.dispose();
+pmrem.dispose();
+
+const keyLight = new THREE.DirectionalLight(0xffffff, 1.2);
+keyLight.position.set(3, 5, 6);
+scene.add(keyLight);
+
+// ---------- Camera + controls ----------
+const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 200);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.enablePan = false;       // keep the logo centered on its pivot
+controls.autoRotateSpeed = 1.5;
+
+// Hierarchy: scene > pivot (stays at the origin, controls orbit around it) > logo group (centered, scaled, Y flipped)
+const pivot = new THREE.Group();
+scene.add(pivot);
+
+let logo = null;          // current THREE.Group
+let svgPaths = null;      // parsed ShapePaths of the current SVG, kept so depth/bevel changes can rebuild
+let currentName = "";
+let materialCache = new Map(); // color|opacity -> material, shared by the meshes of one logo
+
+// ---------- Auto-rotate: pauses while dragging, off under prefers-reduced-motion ----------
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let interacting = false;
+let resumeTimeout = 0;
+function syncAutoRotate() {
+  controls.autoRotate = !reducedMotion.matches && !interacting;
+}
+controls.addEventListener("start", () => {
+  interacting = true;
+  clearTimeout(resumeTimeout);
+  syncAutoRotate();
+});
+controls.addEventListener("end", () => {
+  clearTimeout(resumeTimeout);
+  resumeTimeout = setTimeout(() => { interacting = false; syncAutoRotate(); }, AUTO_ROTATE_RESUME_MS);
+});
+reducedMotion.addEventListener("change", syncAutoRotate);
+syncAutoRotate();
+
+// ---------- SVG parsing ----------
+function parseSvg(text) {
+  const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+  if (doc.querySelector("parsererror") || doc.documentElement.nodeName.toLowerCase() !== "svg") {
+    throw new LogoError("That file is not valid SVG markup.");
+  }
+  let data;
+  try {
+    data = new SVGLoader().parse(text);
+  } catch (err) {
+    throw new LogoError(`The SVG could not be parsed (${err.message}).`);
+  }
+  const notes = [];
+  if (doc.querySelector("text")) notes.push("text elements are ignored, convert text to outlines first");
+  if (doc.querySelector("image")) notes.push("embedded bitmap images are ignored");
+  return { paths: data.paths, notes };
+}
+
+function cssToColor(css) {
+  const color = new THREE.Color(FALLBACK_COLOR);
+  try { color.setStyle(css); } catch { /* keep the fallback */ }
+  return color;
+}
+
+// Gradient fills cannot be extruded as-is, so they become the average of their stop colors.
+function resolvePaint(paint, path) {
+  const match = /url\(\s*['"]?#([^'")\s]+)['"]?\s*\)/.exec(paint);
+  if (match) {
+    const stops = path.userData.gradients?.[match[1]]?.stops;
+    if (!stops?.length) return new THREE.Color(FALLBACK_COLOR);
+    const sum = new THREE.Color(0, 0, 0);
+    for (const stop of stops) sum.add(cssToColor(stop.color));
+    return sum.multiplyScalar(1 / stops.length);
+  }
+  return null;
+}
+
+function fillColor(path) {
+  return resolvePaint(path.userData.style.fill, path) ?? path.color.clone(); // path.color is already linear
+}
+
+function strokeColor(path) {
+  const stroke = path.userData.style.stroke;
+  return resolvePaint(stroke, path) ?? cssToColor(stroke);
+}
+
+function getMaterial(cache, color, opacity) {
+  const key = `${color.getHexString()}|${opacity.toFixed(3)}`;
+  let material = cache.get(key);
+  if (!material) {
+    material = new THREE.MeshPhysicalMaterial({
+      color,
+      metalness: 0.1,
+      roughness: 0.32,
+      clearcoat: 0.6,
+      clearcoatRoughness: 0.18,
+      transparent: opacity < 1,
+      opacity,
+    });
+    cache.set(key, material);
+  }
+  return material;
+}
+
+// Polyline through the points, for sweeping a tube along an SVG stroke.
+function polylineCurve(points) {
+  const curve = new THREE.CurvePath();
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1];
+    const b = points[i];
+    if (a.distanceToSquared(b) < 1e-10) continue; // zero-length segments break the tube's frames
+    curve.add(new THREE.LineCurve3(new THREE.Vector3(a.x, a.y, 0), new THREE.Vector3(b.x, b.y, 0)));
+  }
+  return curve.curves.length ? curve : null;
+}
+
+// ---------- Geometry build ----------
+function collectItems(paths) {
+  const items = [];
+  for (const path of paths) {
+    const style = path.userData.style;
+    const baseOpacity = style.opacity ?? 1;
+
+    const fill = style.fill;
+    const fillOpacity = (style.fillOpacity ?? 1) * baseOpacity;
+    if (fill && fill !== "none" && fill !== "transparent" && fillOpacity > 0) {
+      const shapes = path.toShapes(); // replaces the deprecated SVGLoader.createShapes(path)
+      if (shapes.length) items.push({ kind: "fill", shapes, color: fillColor(path), opacity: fillOpacity });
+    }
+
+    const stroke = style.stroke;
+    const strokeOpacity = (style.strokeOpacity ?? 1) * baseOpacity;
+    if (stroke && stroke !== "none" && stroke !== "transparent" && style.strokeWidth > 0 && strokeOpacity > 0) {
+      const lines = path.subPaths.map((sub) => sub.getPoints()).filter((pts) => pts.length > 1);
+      if (lines.length) items.push({ kind: "stroke", lines, width: style.strokeWidth, color: strokeColor(path), opacity: strokeOpacity });
+    }
+  }
+  return items;
+}
+
+function svgBounds(items) {
+  const box = new THREE.Box2();
+  const v = new THREE.Vector2();
+  for (const item of items) {
+    if (item.kind === "fill") {
+      for (const shape of item.shapes) for (const p of shape.getPoints()) box.expandByPoint(p);
+    } else {
+      const pad = item.width / 2;
+      for (const line of item.lines) for (const p of line) {
+        box.expandByPoint(v.set(p.x - pad, p.y - pad));
+        box.expandByPoint(v.set(p.x + pad, p.y + pad));
+      }
+    }
+  }
+  return box;
+}
+
+function buildLogo(paths, { depth, bevel }, cache) {
+  const items = collectItems(paths);
+  if (!items.length) throw new LogoError("This SVG has no fillable shapes (paths, rects, circles, polygons…).");
+
+  const bounds = svgBounds(items);
+  const size = bounds.getSize(new THREE.Vector2());
+  const maxDim = Math.max(size.x, size.y);
+  if (!Number.isFinite(maxDim) || maxDim <= 0) throw new LogoError("The SVG shapes have no visible area.");
+
+  // Work in SVG units, then scale the group down: u = SVG units per world unit.
+  const u = maxDim / FIT_SIZE;
+  const depthSvg = depth * u;
+  // Later SVG paths sit on top of earlier ones. Grow each one a hair thicker on both faces so
+  // stacked shapes never share a plane (no z-fighting) and the top-most shape wins front and back.
+  const layerStep = Math.min(0.012, 0.25 / items.length) * u;
+
+  const group = new THREE.Group();
+  group.name = "logo";
+
+  items.forEach((item, index) => {
+    const grow = index * layerStep;
+    const material = getMaterial(cache, item.color, item.opacity);
+
+    if (item.kind === "fill") {
+      const geometry = new THREE.ExtrudeGeometry(item.shapes, {
+        depth: depthSvg + 2 * grow,
+        curveSegments: 16,
+        bevelEnabled: bevel,
+        bevelThickness: Math.min(0.05, depth * 0.3) * u,
+        bevelSize: 0.025 * u,
+        bevelSegments: 4,
+      });
+      geometry.translate(0, 0, -grow);
+      group.add(new THREE.Mesh(geometry, material));
+      return;
+    }
+
+    // Strokes: sweep a tube along each subpath, squashed/stretched in Z so it is as deep as the fills.
+    const radius = item.width / 2;
+    const halfDepth = depthSvg / 2 + grow;
+    for (const line of item.lines) {
+      const curve = polylineCurve(line);
+      if (!curve) continue;
+      const segments = Math.min(2000, Math.max(32, Math.ceil(curve.getLength() / (radius * 0.25))));
+      const geometry = new THREE.TubeGeometry(curve, segments, radius, 12, false);
+      geometry.scale(1, 1, Math.max(halfDepth / radius, 0.05));
+      geometry.translate(0, 0, depthSvg / 2);
+      group.add(new THREE.Mesh(geometry, material));
+    }
+  });
+
+  // SVG is y-down, three.js is y-up: flip Y on the group (the renderer swaps the winding for
+  // negative-determinant objects, so faces stay front-facing).
+  group.scale.set(1 / u, -1 / u, 1 / u);
+  const box = new THREE.Box3().setFromObject(group);
+  group.position.copy(box.getCenter(new THREE.Vector3())).negate();
+  return group;
+}
+
+// ---------- Cleanup (skill: dispose geometry, materials and per-object state of the old subtree) ----------
+function disposeLogo({ keepMaterials }) {
+  if (!logo) return;
+  pivot.remove(logo);
+  logo.traverse((obj) => {
+    if (!obj.isMesh) return;
+    obj.geometry.dispose();
+    obj.dispose();
+  });
+  logo = null;
+  if (!keepMaterials) {
+    for (const material of materialCache.values()) material.dispose();
+    materialCache.clear();
+  }
+}
+
+// ---------- Camera framing ----------
+// Space the control panel covers: on wide screens a column on the left, on narrow ones a band at the bottom.
+const panel = document.querySelector(".panel");
+function panelInsets() {
+  const rect = panel.getBoundingClientRect();
+  const width = stage.clientWidth || window.innerWidth;
+  const height = stage.clientHeight || window.innerHeight;
+  if (width >= 720) return { left: Math.min(rect.right + 16, width / 2), bottom: 0, width, height };
+  return { left: 0, bottom: Math.min(height - rect.top + 8, height / 2), width, height };
+}
+
+// Shift the projection center into the free area so the logo is not hidden behind the panel.
+function applyViewOffset() {
+  const { left, bottom, width, height } = panelInsets();
+  camera.aspect = width / height;
+  camera.setViewOffset(width, height, -left / 2, bottom / 2, width, height);
+  camera.updateProjectionMatrix();
+}
+
+function fitCamera() {
+  const sphere = logo
+    ? new THREE.Box3().setFromObject(logo).getBoundingSphere(new THREE.Sphere())
+    : new THREE.Sphere(new THREE.Vector3(), FIT_SIZE / 2);
+  const { left, bottom, width, height } = panelInsets();
+  const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+  const vFov = 2 * Math.atan(tanHalf * (height - bottom) / height); // field of view left free by the panel
+  const hFov = 2 * Math.atan(tanHalf * (width - left) / height);
+  const distance = (sphere.radius / Math.sin(Math.min(vFov, hFov) / 2)) * 1.1;
+
+  controls.target.set(0, 0, 0);
+  camera.position.set(0.32, 0.18, 1).normalize().multiplyScalar(distance);
+  camera.near = distance / 100;
+  camera.far = distance * 10;
+  applyViewOffset();
+  controls.minDistance = sphere.radius * 1.2;
+  controls.maxDistance = distance * 3;
+  controls.update();
+}
+
+// ---------- UI state ----------
+function setStatus(text) { statusEl.textContent = text; }
+function showError(text) {
+  errorEl.textContent = text;
+  errorEl.hidden = !text;
+}
+
+function settings() {
+  return { depth: Number(depthInput.value), bevel: bevelInput.checked };
+}
+
+function rebuild() {
+  if (!svgPaths) return;
+  const next = buildLogo(svgPaths, settings(), materialCache);
+  disposeLogo({ keepMaterials: true });
+  logo = next;
+  pivot.add(logo);
+}
+
+function loadSvgText(text, name) {
+  const { paths, notes } = parseSvg(text);
+  const cache = new Map();
+  const next = buildLogo(paths, settings(), cache); // throws before the current logo is touched
+  disposeLogo({ keepMaterials: false });
+  materialCache = cache;
+  svgPaths = paths;
+  logo = next;
+  pivot.add(logo);
+  currentName = name;
+  fitCamera();
+
+  let meshCount = 0;
+  logo.traverse((obj) => { if (obj.isMesh) meshCount++; });
+  document.body.dataset.state = "ready";
+  document.body.dataset.meshes = String(meshCount);
+  showError("");
+  setStatus(`Showing ${name}${notes.length ? ` (note: ${notes.join("; ")})` : ""}.`);
+}
+
+function handleLoadError(err, name) {
+  document.body.dataset.state = logo ? "ready" : "error";
+  const message = err instanceof LogoError ? err.message : `Could not load ${name}: ${err.message}`;
+  showError(`${name}: ${message}`);
+  if (!(err instanceof LogoError)) console.warn(err);
+}
+
+async function loadFromUrl(url, name = url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  loadSvgText(await response.text(), name);
+}
+
+async function loadFromFile(file) {
+  if (!file) return;
+  try {
+    const looksSvg = file.type === "image/svg+xml" || /\.svg$/i.test(file.name);
+    if (!looksSvg) throw new LogoError("Please choose an .svg file.");
+    if (file.size > MAX_FILE_BYTES) throw new LogoError("That SVG is larger than 5 MB.");
+    loadSvgText(await file.text(), file.name);
+  } catch (err) {
+    handleLoadError(err, file.name);
+  }
+}
+
+// ---------- Events ----------
+let rebuildQueued = false;
+function queueRebuild() {
+  depthOut.value = Number(depthInput.value).toFixed(2);
+  if (rebuildQueued) return;
+  rebuildQueued = true;
+  requestAnimationFrame(() => {
+    rebuildQueued = false;
+    try { rebuild(); } catch (err) { handleLoadError(err, currentName); }
+  });
+}
+depthInput.addEventListener("input", queueRebuild);
+bevelInput.addEventListener("change", queueRebuild);
+
+resetBtn.addEventListener("click", () => {
+  interacting = false;
+  clearTimeout(resumeTimeout);
+  syncAutoRotate();
+  fitCamera();
+});
+
+loadBtn.addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", () => {
+  loadFromFile(fileInput.files[0]);
+  fileInput.value = ""; // allow re-selecting the same file
+});
+
+let dragDepth = 0;
+const hasFiles = (event) => event.dataTransfer && [...event.dataTransfer.types].includes("Files");
+window.addEventListener("dragenter", (event) => {
+  if (!hasFiles(event)) return;
+  event.preventDefault();
+  dragDepth++;
+  dropOverlay.classList.add("active");
+});
+window.addEventListener("dragover", (event) => {
+  if (!hasFiles(event)) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "copy";
+});
+window.addEventListener("dragleave", () => {
+  dragDepth = Math.max(0, dragDepth - 1);
+  if (dragDepth === 0) dropOverlay.classList.remove("active");
+});
+window.addEventListener("drop", (event) => {
+  if (!hasFiles(event)) return;
+  event.preventDefault();
+  dragDepth = 0;
+  dropOverlay.classList.remove("active");
+  loadFromFile(event.dataTransfer.files[0]);
+});
+
+// ---------- Resize (skill: update aspect + projection, re-apply the capped pixel ratio) ----------
+function resize() {
+  const width = stage.clientWidth || window.innerWidth;
+  const height = stage.clientHeight || window.innerHeight;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(width, height, false);
+  applyViewOffset();
+}
+new ResizeObserver(resize).observe(stage);
+resize();
+
+// ---------- Animation loop (skill: setAnimationLoop + Timer, controls.update(delta) for damping/autoRotate) ----------
+const timer = new THREE.Timer();
+timer.connect(document);
+renderer.setAnimationLoop((time) => {
+  timer.update(time);
+  controls.update(timer.getDelta());
+  renderer.render(scene, camera);
+});
+
+window.addEventListener("pagehide", () => {
+  renderer.setAnimationLoop(null);
+  disposeLogo({ keepMaterials: false });
+  scene.environment?.dispose();
+  controls.dispose();
+  timer.dispose();
+  renderer.dispose();
+});
+
+// ---------- Initial logo: ?src=… or the bundled placeholder ----------
+const src = new URLSearchParams(location.search).get("src");
+fitCamera();
+if (src) {
+  loadFromUrl(new URL(src, location.href).href, src).catch(async (err) => {
+    handleLoadError(err, src);
+    const keep = errorEl.textContent;
+    try { await loadFromUrl(PLACEHOLDER_URL, "placeholder logo"); } catch { /* ignore */ }
+    showError(`${keep} Showing the placeholder instead.`);
+  });
+} else {
+  loadFromUrl(PLACEHOLDER_URL, "placeholder logo").catch((err) => handleLoadError(err, "placeholder logo"));
+}
+</script>
+</body>
+</html>
