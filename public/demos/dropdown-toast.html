@@ -902,7 +902,11 @@
   document.addEventListener('pointerdown', (e) => {
     if (touchExpanded && !toaster.contains(e.target)) { touchExpanded = false; layout(); syncTimers(); }
   });
-  toaster.addEventListener('focusin', () => { focusWithin = true; layout(); syncTimers(); });
+  // Keyboard focus inside the stack expands it and pauses timers (pointer focus doesn't)
+  toaster.addEventListener('focusin', (e) => {
+    if (!e.target.matches(':focus-visible')) return;
+    focusWithin = true; layout(); syncTimers();
+  });
   toaster.addEventListener('focusout', (e) => {
     if (e.relatedTarget && toaster.contains(e.relatedTarget)) return;
     focusWithin = false; layout(); syncTimers();
