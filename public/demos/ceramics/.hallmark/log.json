@@ -1,0 +1,33 @@
+[
+ {
+  "shape": "Marquee Hero",
+  "theme": "kiln",
+  "axes": "dark/high-contrast-serif/warm",
+  "hero": "Counter",
+  "nav": "edge-aligned",
+  "footer": "index columns",
+  "imagery": "photographs, library 5, warm",
+  "photos": [
+   "Pottery_workshop_at_Odisha_Crafts_Museum_02",
+   "Potter_and_his_wife",
+   "Grnčarska_radionica",
+   "Firing_kiln_furniture_di_kilang_Claytan",
+   "Pottery_oven_in_Nová_budova_Národního_muzea_Prague"
+  ],
+  "entry": "index.html",
+  "fingerprint": "84f401",
+  "sections": [
+   "hero:counter",
+   "switcher",
+   "table",
+   "band",
+   "split-close",
+   "footer"
+  ],
+  "signature": "the two firings as rows, each peak keyed to its heat step",
+  "waived": [],
+  "prompt": "a landing page for a ceramics studio",
+  "date": "2026-12-04",
+  "mode": "build"
+ }
+]

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saltglaze, a ceramics studio: wheel and handbuilding classes</title>
+<meta name="description" content="Small wheel, handbuilding and glaze classes at Saltglaze, with every pot fired twice in the studio kiln.">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=boska@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./page.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="container nav__inner">
+    <a class="wordmark" href="#top" aria-label="Saltglaze, home">Saltglaze</a>
+    <nav aria-label="Main">
+      <ul class="nav__links">
+        <li><a href="#classes">Classes</a></li>
+        <li><a href="#visit">Visit</a></li>
+        <li><a class="btn btn--ghost" href="#book">Book a class</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <!-- 1. Hero: Counter posture in a Marquee fold. The booking is the visual; the hands at the wheel sit full-bleed behind it. -->
+  <section class="hero" id="top" aria-labelledby="hero-head">
+    <figure class="hero__photo" data-slot="hero" data-alt="Hands at the wheel in your studio, lit low from one side">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Pottery_workshop_at_Odisha_Crafts_Museum_02.jpg/1920px-Pottery_workshop_at_Odisha_Crafts_Museum_02.jpg"
+           srcset="https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Pottery_workshop_at_Odisha_Crafts_Museum_02.jpg/960px-Pottery_workshop_at_Odisha_Crafts_Museum_02.jpg 960w, https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Pottery_workshop_at_Odisha_Crafts_Museum_02.jpg/1280px-Pottery_workshop_at_Odisha_Crafts_Museum_02.jpg 1280w, https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Pottery_workshop_at_Odisha_Crafts_Museum_02.jpg/1920px-Pottery_workshop_at_Odisha_Crafts_Museum_02.jpg 1920w"
+           sizes="100vw" width="3888" height="2592" alt="" style="object-position: 62% 45%" fetchpriority="high">
+    </figure>
+    <div class="hero__scrim" aria-hidden="true"></div>
+
+    <div class="container hero__inner">
+      <div class="hero__text">
+        <h1 id="hero-head">Throw it here.<br>We fire it.</h1>
+        <p class="lead">Small wheel and handbuilding classes, glazed and fired in our kiln.</p>
+      </div>
+
+      <form class="book well" id="book" data-endpoint="" novalidate aria-labelledby="book-head">
+        <h2 class="book__head" id="book-head">Book a class</h2>
+
+        <fieldset class="seg">
+          <legend>Class</legend>
+          <div class="seg__row">
+            <input type="radio" name="class" id="c-wheel" value="wheel" checked><label for="c-wheel">Wheel</label>
+            <input type="radio" name="class" id="c-hand" value="handbuilding"><label for="c-hand">Handbuilding</label>
+            <input type="radio" name="class" id="c-glaze" value="glaze"><label for="c-glaze">Glaze</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="seg">
+          <legend>When suits you</legend>
+          <div class="seg__row">
+            <input type="radio" name="when" id="w-eve" value="weekday-evening" checked><label for="w-eve">Weekday evening</label>
+            <input type="radio" name="when" id="w-sat" value="saturday"><label for="w-sat">Saturday</label>
+          </div>
+        </fieldset>
+
+        <div class="book__field">
+          <label for="book-email">Email for your confirmation</label>
+          <input id="book-email" name="email" type="email" autocomplete="email" inputmode="email" required>
+        </div>
+
+        <button class="btn btn--primary" type="submit">Request a place</button>
+        <p class="book__help" id="book-help" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- 2. Switcher: the classes, as the studio's menu -->
+  <section class="classes" id="classes" aria-labelledby="classes-head">
+    <div class="container">
+      <div class="head-split">
+        <h2 id="classes-head">Three ways into clay</h2>
+        <p class="lead">Pick one to start; most people come back for another.</p>
+      </div>
+
+      <div class="switch" data-switch>
+        <div class="tabs" role="tablist" aria-label="Classes">
+          <button type="button" role="tab" id="t-wheel" aria-controls="p-wheel" aria-selected="true">Wheel</button>
+          <button type="button" role="tab" id="t-hand" aria-controls="p-hand" aria-selected="false" tabindex="-1">Handbuilding</button>
+          <button type="button" role="tab" id="t-glaze" aria-controls="p-glaze" aria-selected="false" tabindex="-1">Glaze</button>
+        </div>
+
+        <section class="panel" role="tabpanel" id="p-wheel" aria-labelledby="t-wheel">
+          <dl class="facts">
+            <div><dt>You make</dt><dd>Cylinders first, then bowls once the clay stays centred.</dd></div>
+            <div><dt>You take home</dt><dd>The pieces you keep, trimmed, glazed and fired.</dd></div>
+            <div><dt>Good for</dt><dd>Anyone who wants to feel the wheel do the work.</dd></div>
+          </dl>
+          <figure class="panel__photo photo" data-slot="class-wheel" data-alt="A student at one of your wheels, a fresh pot between their hands">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Potter_and_his_wife.jpg/1280px-Potter_and_his_wife.jpg"
+                 srcset="https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Potter_and_his_wife.jpg/960px-Potter_and_his_wife.jpg 960w, https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Potter_and_his_wife.jpg/1280px-Potter_and_his_wife.jpg 1280w"
+                 sizes="(min-width: 60rem) 50vw, 100vw" width="2465" height="3575" alt="A potter throwing a small pot, rows of pots drying behind" style="object-position: 50% 60%" loading="lazy">
+          </figure>
+        </section>
+
+        <section class="panel" role="tabpanel" id="p-hand" aria-labelledby="t-hand">
+          <dl class="facts">
+            <div><dt>You make</dt><dd>Pinch pots, coils and slabs, shaped by hand at the bench.</dd></div>
+            <div><dt>You take home</dt><dd>A cup, a planter or a dish you designed yourself.</dd></div>
+            <div><dt>Good for</dt><dd>Slower hands, and anyone who likes to draw first.</dd></div>
+          </dl>
+          <figure class="panel__photo photo" data-slot="class-hand" data-alt="Hands building a coil pot at your bench">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Grn%C4%8Darska_radionica.jpg/1280px-Grn%C4%8Darska_radionica.jpg"
+                 srcset="https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Grn%C4%8Darska_radionica.jpg/960px-Grn%C4%8Darska_radionica.jpg 960w, https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Grn%C4%8Darska_radionica.jpg/1280px-Grn%C4%8Darska_radionica.jpg 1280w"
+                 sizes="(min-width: 60rem) 50vw, 100vw" width="3209" height="2222" alt="A potter shaping a clay pot by hand in a workshop" style="object-position: 55% 40%" loading="lazy">
+          </figure>
+        </section>
+
+        <section class="panel" role="tabpanel" id="p-glaze" aria-labelledby="t-glaze">
+          <dl class="facts">
+            <div><dt>You make</dt><dd>Test tiles, then your own bisqued pots, dipped and poured.</dd></div>
+            <div><dt>You take home</dt><dd>Finished pieces, after the second firing.</dd></div>
+            <div><dt>Good for</dt><dd>Anyone with bisqueware waiting for a colour.</dd></div>
+          </dl>
+          <figure class="panel__photo photo" data-slot="class-glaze" data-alt="Glazed pieces from your kiln, still on the shelf">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Firing_kiln_furniture_di_kilang_Claytan.jpg/1280px-Firing_kiln_furniture_di_kilang_Claytan.jpg"
+                 srcset="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Firing_kiln_furniture_di_kilang_Claytan.jpg/960px-Firing_kiln_furniture_di_kilang_Claytan.jpg 960w, https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Firing_kiln_furniture_di_kilang_Claytan.jpg/1280px-Firing_kiln_furniture_di_kilang_Claytan.jpg 1280w"
+                 sizes="(min-width: 60rem) 50vw, 100vw" width="3968" height="2976" alt="A kiln car stacked with glazed plates and bowls" loading="lazy">
+          </figure>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Signature: the two firings, each peak keyed to its heat step -->
+  <section class="firing" id="firing" aria-labelledby="firing-head">
+    <div class="container">
+      <div class="head-split">
+        <h2 id="firing-head">Every pot is fired twice</h2>
+        <p class="lead">The bisque hardens the clay. The glaze firing turns it to stone.</p>
+      </div>
+
+      <table class="firing__table">
+        <caption class="visually-hidden">The stages between the wheel and your shelf</caption>
+        <thead>
+          <tr><th scope="col">Stage</th><th scope="col">What happens</th><th scope="col">Cone</th><th scope="col" class="num">Peak</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Drying</th>
+            <td>Rests on the shelf until bone dry.</td>
+            <td>None</td>
+            <td class="num"><span class="key" style="--step: var(--heat-1)" aria-hidden="true"></span><span class="figure">20&nbsp;°C</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Bisque</th>
+            <td>Drives out the water, hard enough to glaze.</td>
+            <td>04</td>
+            <td class="num"><span class="key" style="--step: var(--heat-3)" aria-hidden="true"></span><span class="figure">1,060&nbsp;°C</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Glaze</th>
+            <td>The glaze melts to glass; the clay vitrifies.</td>
+            <td>6</td>
+            <td class="num"><span class="key" style="--step: var(--heat-5)" aria-hidden="true"></span><span class="figure">1,222&nbsp;°C</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. Visit: hours and address, a band of their own -->
+  <section class="visit" id="visit" aria-labelledby="visit-head">
+    <div class="container visit__inner">
+      <h2 id="visit-head">Find the studio</h2>
+      <dl class="visit__list">
+        <div><dt>Address</dt><dd><span class="fill" data-fill="address">Studio address to be added</span></dd></div>
+        <div><dt>Open studio</dt><dd><span class="fill" data-fill="hours">Opening hours to be added</span></dd></div>
+        <div><dt>What to wear</dt><dd>Clothes that can take clay. Short nails help on the wheel.</dd></div>
+        <div><dt>Collecting</dt><dd>Finished pieces wait on the pickup shelf after the glaze firing.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 5. Close: the booking again, beside one last photograph -->
+  <section class="close" aria-labelledby="close-head">
+    <div class="container close__inner">
+      <figure class="close__photo photo" data-slot="close" data-alt="Your kiln, loaded and glowing, door open a crack">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Pottery_oven_in_Nov%C3%A1_budova_N%C3%A1rodn%C3%ADho_muzea_Prague.jpg/1280px-Pottery_oven_in_Nov%C3%A1_budova_N%C3%A1rodn%C3%ADho_muzea_Prague.jpg"
+             srcset="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Pottery_oven_in_Nov%C3%A1_budova_N%C3%A1rodn%C3%ADho_muzea_Prague.jpg/960px-Pottery_oven_in_Nov%C3%A1_budova_N%C3%A1rodn%C3%ADho_muzea_Prague.jpg 960w, https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Pottery_oven_in_Nov%C3%A1_budova_N%C3%A1rodn%C3%ADho_muzea_Prague.jpg/1280px-Pottery_oven_in_Nov%C3%A1_budova_N%C3%A1rodn%C3%ADho_muzea_Prague.jpg 1280w"
+             sizes="(min-width: 60rem) 40vw, 100vw" width="2592" height="4608" alt="A small domed kiln stacked with pale pots" style="object-position: 50% 40%" loading="lazy">
+      </figure>
+      <div class="close__text">
+        <h2 id="close-head">Your first pot starts at the wheel</h2>
+        <p class="lead">Pick a class and an evening; we answer by email.</p>
+        <a class="btn btn--ghost" href="#book">Choose a class</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <p class="footer__mark">Saltglaze</p>
+    <nav class="footer__cols" aria-label="Footer">
+      <ul>
+        <li><a href="#classes">Classes</a></li>
+        <li><a href="#firing">Firing</a></li>
+        <li><a href="#visit">Visit</a></li>
+      </ul>
+      <ul>
+        <li><a href="#book">Book a class</a></li>
+      </ul>
+    </nav>
+    <p class="footer__credits" data-credits>Photographs:
+      <a href="https://commons.wikimedia.org/wiki/File:Pottery_workshop_at_Odisha_Crafts_Museum_02.jpg">Kritzolina</a> (CC BY-SA 4.0),
+      <a href="https://commons.wikimedia.org/wiki/File:Potter_and_his_wife.jpg">Yann</a> (CC BY-SA 4.0),
+      <a href="https://commons.wikimedia.org/wiki/File:Grn%C4%8Darska_radionica.jpg">Maja1407</a> (CC BY-SA 4.0),
+      <a href="https://commons.wikimedia.org/wiki/File:Firing_kiln_furniture_di_kilang_Claytan.jpg">Encik Tekateki</a> (CC BY-SA 4.0),
+      <a href="https://commons.wikimedia.org/wiki/File:Pottery_oven_in_Nov%C3%A1_budova_N%C3%A1rodn%C3%ADho_muzea_Prague.jpg">Geertivp</a> (CC BY-SA 4.0), all via Wikimedia Commons.
+    </p>
+    <p class="footer__legal">Saltglaze, a ceramics studio.</p>
+  </div>
+</footer>
+
+<script>
+// Switcher: arrow keys move between tabs; without script every panel shows in order.
+document.querySelectorAll('[data-switch]').forEach((root) => {
+  const tabs = [...root.querySelectorAll('[role="tab"]')];
+  const select = (tab, focus) => {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) tab.focus();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(t, false));
+    t.addEventListener('keydown', (e) => {
+      const keys = { ArrowRight: 1, ArrowLeft: -1, Home: -i, End: tabs.length - 1 - i };
+      if (!(e.key in keys)) return;
+      e.preventDefault();
+      select(tabs[(i + keys[e.key] + tabs.length) % tabs.length], true);
+    });
+  });
+  select(tabs[0], false);
+});
+
+// Booking form: nothing is sent until data-endpoint is set (no fake success).
+document.querySelectorAll('form[data-endpoint]').forEach((form) => {
+  const input = form.querySelector('input[type="email"]');
+  const help = form.querySelector('[aria-live]');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const ok = input.checkValidity();
+    input.toggleAttribute('aria-invalid', !ok);
+    if (!ok) {
+      input.setAttribute('aria-describedby', help.id);
+      help.textContent = 'That address looks incomplete. Write it as name@example.com.';
+      input.focus();
+      return;
+    }
+    if (!form.dataset.endpoint) { help.textContent = 'Nothing was sent: booking is not connected yet.'; return; }
+    fetch(form.dataset.endpoint, { method: 'POST', body: new FormData(form) })
+      .then((r) => { help.textContent = r.ok ? 'Request received. We reply to ' + input.value.trim() + '.' : 'That did not go through. Try again in a minute.'; })
+      .catch(() => { help.textContent = 'That did not go through. Try again in a minute.'; });
+  });
+});
+</script>
+<script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
+document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
+</body>
+</html>

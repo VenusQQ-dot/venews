@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- Placeholder mark: hexagon with a round cut-out and a diamond inside. Replace with your own logo. -->
+  <path fill="#2f6fed" fill-rule="evenodd"
+        d="M100 10 L177.94 55 L177.94 145 L100 190 L22.06 145 L22.06 55 Z
+           M148 100 A48 48 0 1 0 52 100 A48 48 0 1 0 148 100 Z" />
+  <path fill="#f2a93b" d="M100 68 L132 100 L100 132 L68 100 Z" />
+</svg>

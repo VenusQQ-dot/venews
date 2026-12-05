@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GSAP Demo — Headline Reveal + Circle → Flower</title>
+<style>
+  :root {
+    --bg: #f6f8f7;
+    --ink: #14211c;
+    --accent: #1f9d7a;   /* 青綠主色 */
+    --warm: #f08a3c;     /* 橘色點綴 */
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Inter", "Noto Sans TC", system-ui, sans-serif;
+  }
+  .stage {
+    display: grid;
+    gap: 2rem;
+    justify-items: center;
+    padding: 2rem;
+    text-align: center;
+  }
+  /* Skill tip: 拆 chars 時關閉 kerning，避免字距跳動；不要用 text-wrap: balance */
+  .headline {
+    margin: 0;
+    font-size: clamp(2.2rem, 6vw, 4.5rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    font-kerning: none;
+    text-rendering: optimizeSpeed;
+    visibility: hidden; /* 避免 FOUC，拆字後再顯示 */
+  }
+  .headline .hl { color: var(--accent); }
+  svg { width: min(260px, 60vw); height: auto; overflow: visible; }
+  #shape  { fill: var(--accent); }
+  #center { fill: var(--warm); }
+  #flower { display: none; } /* 只當作 morph 目標形狀，不顯示 */
+  button {
+    font: inherit;
+    font-weight: 600;
+    padding: 0.6rem 1.4rem;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+  }
+  button:hover { background: var(--ink); color: var(--bg); }
+  .error {
+    color: #b42318;
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+<main class="stage">
+  <h1 class="headline">Small shapes, <span class="hl">big ideas</span></h1>
+
+  <svg viewBox="0 0 200 200" role="img" aria-label="A circle that blooms into a flower">
+    <!-- 起點：圓形（會被 convertToPath 轉成 <path>） -->
+    <circle id="shape" cx="100" cy="100" r="46" />
+    <!-- 終點：8 瓣花（8 段外凸圓弧組成） -->
+    <path id="flower" d="M100.00,54.00 A21,21 0 1 1 132.53,67.47 A21,21 0 1 1 146.00,100.00 A21,21 0 1 1 132.53,132.53 A21,21 0 1 1 100.00,146.00 A21,21 0 1 1 67.47,132.53 A21,21 0 1 1 54.00,100.00 A21,21 0 1 1 67.47,67.47 A21,21 0 1 1 100.00,54.00 Z" />
+    <circle id="center" cx="100" cy="100" r="16" />
+  </svg>
+
+  <button id="replay" type="button">Replay</button>
+  <p class="error" id="error" hidden></p>
+</main>
+
+<!-- GSAP 3.13+ 起所有 plugin 皆免費，直接從公開 npm 套件取得（不需 Club token） -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/MorphSVGPlugin.min.js"></script>
+<script>
+(function () {
+  const errorEl = document.getElementById("error");
+  const fail = (msg) => {
+    errorEl.textContent = msg;
+    errorEl.hidden = false;
+    document.querySelector(".headline").style.visibility = "visible";
+    console.error(msg);
+  };
+
+  if (!window.gsap || !window.SplitText || !window.MorphSVGPlugin) {
+    fail("GSAP 或 plugin 載入失敗，請確認網路可連到 cdn.jsdelivr.net。");
+    return;
+  }
+
+  // Skill rule: 使用前先註冊所有 plugin
+  gsap.registerPlugin(SplitText, MorphSVGPlugin);
+
+  // Skill: <circle> 需先轉成 <path> 才能 morph
+  MorphSVGPlugin.convertToPath("#shape");
+
+  let tl;
+
+  // Skill tip: 自訂字型載入後再拆字，避免斷行/寬度錯誤
+  document.fonts.ready.then(() => {
+    const mm = gsap.matchMedia();
+
+    mm.add(
+      {
+        motion: "(prefers-reduced-motion: no-preference)",
+        reduce: "(prefers-reduced-motion: reduce)",
+      },
+      (ctx) => {
+        const { reduce } = ctx.conditions;
+
+        // 只拆需要的單位：words + chars（避免 chars-only 造成字中斷行）
+        // mask: "chars" → 每個字母外包 overflow:clip 容器，做由下往上的遮罩揭示
+        const split = SplitText.create(".headline", {
+          type: "words, chars",
+          mask: "chars",
+          aria: "auto",
+        });
+        gsap.set(".headline", { visibility: "visible" });
+
+        if (reduce) {
+          // 減少動態：直接呈現最終狀態
+          gsap.set("#shape", { morphSVG: "#flower" });
+          return; // matchMedia 會在條件改變時自動 revert split
+        }
+
+        tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+
+        // 1) 標題逐字揭示
+        tl.from(split.chars, {
+          yPercent: 110,
+          opacity: 0,
+          duration: 0.6,
+          stagger: 0.04,
+        });
+
+        // 2) 圓形 → 花
+        tl.from("#center", { scale: 0, transformOrigin: "50% 50%", duration: 0.4 }, "-=0.2")
+          .to("#shape", {
+            morphSVG: { shape: "#flower", type: "rotational" },
+            rotation: 45,
+            transformOrigin: "50% 50%",
+            duration: 1.2,
+            ease: "power2.inOut",
+          }, "<")
+          .to("#center", { scale: 1.15, duration: 0.25, yoyo: true, repeat: 1, ease: "sine.inOut" });
+
+        // gsap.matchMedia/context 會負責 revert timeline 與 split
+      }
+    );
+  }).catch((e) => fail("初始化失敗：" + e.message));
+
+  document.getElementById("replay").addEventListener("click", () => {
+    if (tl) tl.restart();
+  });
+})();
+</script>
+</body>
+</html>
