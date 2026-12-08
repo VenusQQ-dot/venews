@@ -91,6 +91,12 @@
       "skillPath": "skills/iris-development/SKILL.md",
       "computedHash": "677663bc77ea89c1ba7de7ced05a2d0f16bbe7b5e75efa47a10a40091eeb039d"
     },
+    "papermorph": {
+      "source": "DozenTwelve/Papermorph",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/papermorph/SKILL.md",
+      "computedHash": "3fe9e95ee35bd4bf3126f6e8f58c723f3b2501c15a53337367cec3249cf6a342"
+    },
     "pdf": {
       "source": "anthropics/skills",
       "sourceType": "github",
